@@ -1,65 +1,80 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Shield, TrendingUp, Lock } from "lucide-react";
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="min-h-screen bg-slate-950 text-slate-100 selection:bg-blue-500/30">
+      {/* 1. Navbar */}
+      <nav className="fixed w-full z-50 border-b border-white/10 bg-slate-950/80 backdrop-blur-md">
+        <div className="container mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="text-xl font-bold tracking-tighter">Plether.</div>
+          <div className="flex gap-6 text-sm font-medium text-slate-400">
+             <Link href="#" className="hover:text-white transition">Docs</Link>
+             <Link href="#" className="hover:text-white transition">Security</Link>
+             <Link href="https://github.com/Plether-Fi" className="hover:text-white transition">GitHub</Link>
+          </div>
+          <Link 
+            href="https://waitlist.plether.com" 
+            className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-semibold transition"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Join Alpha
+          </Link>
         </div>
-      </main>
+      </nav>
+
+      {/* 2. Hero Section */}
+      <section className="pt-32 pb-20 px-6 container mx-auto text-center">
+        <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
+          The On-Chain <br />
+          <span className="text-blue-500">Dollar Index</span> Standard
+        </h1>
+        <p className="text-xl text-slate-400 max-w-2xl mx-auto mb-10">
+          Decentralized DXY exposure. <br />
+          Zero-fee Flash Loans for institutional hedging.
+        </p>
+        <div className="flex justify-center gap-4">
+          <Link 
+            href="https://waitlist.plether.com"
+            className="flex items-center gap-2 bg-white text-slate-950 px-8 py-3 rounded-full font-bold hover:bg-slate-200 transition"
+          >
+            Join Waitlist <ArrowRight size={18} />
+          </Link>
+          <button className="px-8 py-3 rounded-full font-bold border border-white/10 hover:bg-white/5 transition">
+            Read Docs
+          </button>
+        </div>
+      </section>
+
+      {/* 3. Tech Specs Grid */}
+      <section className="py-20 bg-slate-900/50">
+        <div className="container mx-auto px-6 grid md:grid-cols-3 gap-8">
+          <FeatureCard 
+            icon={<TrendingUp className="text-blue-400" />}
+            title="Synthetic Splitter"
+            desc="Mint DXY-BEAR and DXY-BULL pairs from USDC collateral with zero slippage."
+          />
+          <FeatureCard
+            icon={<Shield className="text-blue-400" />}
+            title="Deep Liquidity"
+            desc="Optimized vaults with fee-free flash loan capabilities."
+          />
+          <FeatureCard 
+            icon={<Lock className="text-blue-400" />}
+            title="Oracle Aggregation"
+            desc="Chainlink feeds validated by Curve EMA bounds for maximum security."
+          />
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function FeatureCard({ icon, title, desc }: { icon: any, title: string, desc: string }) {
+  return (
+    <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-blue-500/50 transition">
+      <div className="mb-4">{icon}</div>
+      <h3 className="text-xl font-bold mb-2">{title}</h3>
+      <p className="text-slate-400 leading-relaxed">{desc}</p>
     </div>
   );
 }
