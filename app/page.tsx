@@ -1,4 +1,5 @@
 import { ArrowRight, Shield, TrendingUp, BarChart3, Github } from "lucide-react";
+import ScrollytellingHero from "./components/ScrollytellingHero";
 
 export default function Home() {
   return (
@@ -39,23 +40,7 @@ export default function Home() {
       </nav>
 
       {/* 2. Hero Section */}
-      <section className="pt-32 pb-20 px-6 container mx-auto text-center">
-        <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
-          DeFi has no way to trade USD direction.{" "}
-          <span className="text-blue-500">Until now.</span>
-        </h1>
-        <p className="text-xl text-slate-400 max-w-2xl mx-auto mb-10">
-          Plether protocol brings synthetic USD exposure on-chain. Go long or short on the dollar with leverage, hedge your currency risk, or earn real yield — all self-custodial.
-        </p>
-        <a
-          href="https://stanislaw-te88cxe4.scoreapp.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 bg-white text-slate-950 px-8 py-3 rounded-full font-bold hover:bg-slate-200 transition"
-        >
-          Join Waitlist <ArrowRight size={18} />
-        </a>
-      </section>
+      <ScrollytellingHero />
 
       {/* 3. Use Case Cards */}
       <section className="py-20 bg-slate-900/50">
