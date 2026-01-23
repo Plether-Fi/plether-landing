@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useLayoutEffect, ReactNode } from "react";
+import { useRef, useLayoutEffect, useState, useEffect, ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -150,7 +150,7 @@ const overlays: Overlay[] = [
     blocks: [
       { text: "Stability isn't a flat line.\nIt's a balance of power.", className: "whitespace-nowrap" },
       {
-        text: "We've deconstructed the digital dollar to give you the choice it never could. Meet plDXY-BULL and plDXY-BEAR: two twin forces that turn passive savings into active exposure that let you express a view on the dollar itself — not just hold it. Stop being a spectator to the dollar value; start owning the atoms that move it.",
+        text: "We've deconstructed the digital dollar to give you the choice it never could. Meet plDXY-BULL and plDXY-BEAR: two twin forces that turn passive savings into active exposure that let you express a view on the dollar itself — not just hold it. Stop being a spectator to the dollar value; start owning the tokenized atoms that move it.",
         className: "!text-[28px] !font-extralight mt-6 max-w-2xl text-left",
       },
     ],
@@ -159,99 +159,207 @@ const overlays: Overlay[] = [
   },
 ];
 
+const FRAME_RATE = 20;
+
 export default function ScrollytellingHero() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const framesRef = useRef<ImageBitmap[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadProgress, setLoadProgress] = useState(0);
+  const videoDurationRef = useRef<number>(0);
+  const totalFramesRef = useRef<number>(0);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    const video = document.createElement("video");
+    video.src = "/hero.mp4";
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+
+    const extractFrames = async () => {
+      const duration = video.duration;
+      videoDurationRef.current = duration;
+      const totalFrames = Math.ceil(duration * FRAME_RATE);
+      totalFramesRef.current = totalFrames;
+
+      const offscreenCanvas = document.createElement("canvas");
+      offscreenCanvas.width = video.videoWidth;
+      offscreenCanvas.height = video.videoHeight;
+      const ctx = offscreenCanvas.getContext("2d")!;
+
+      for (let i = 0; i < totalFrames; i++) {
+        const time = (i / totalFrames) * duration;
+        video.currentTime = time;
+
+        await new Promise<void>((resolve) => {
+          const onSeeked = () => {
+            video.removeEventListener("seeked", onSeeked);
+            resolve();
+          };
+          video.addEventListener("seeked", onSeeked);
+        });
+
+        ctx.drawImage(video, 0, 0);
+        const bitmap = await createImageBitmap(offscreenCanvas);
+        framesRef.current.push(bitmap);
+        setLoadProgress(Math.round(((i + 1) / totalFrames) * 100));
+
+        if (i === 0) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    video.addEventListener("loadedmetadata", () => {
+      extractFrames();
+    });
+
+    return () => {
+      video.remove();
+    };
+  }, []);
 
   useLayoutEffect(() => {
+    if (isLoading) return;
+
     const container = containerRef.current;
-    const video = videoRef.current;
-    if (!container || !video) return;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
 
-    const ctx = gsap.context(() => {
-      const setupScrollTrigger = () => {
-        const duration = video.duration;
-        if (!duration || isNaN(duration)) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-        gsap.set(overlayRefs.current, { opacity: 0 });
-        if (overlayRefs.current[0]) {
-          gsap.set(overlayRefs.current[0], { opacity: 1 });
-        }
+    const resizeCanvas = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
 
-        ScrollTrigger.create({
-          trigger: container,
-          start: "top top",
-          end: "+=500%",
-          pin: true,
-          scrub: 0.5,
-          onUpdate: (self) => {
-            const progress = self.progress;
-            video.currentTime = progress * duration;
+    const drawFrame = (frameIndex: number) => {
+      const frame = framesRef.current[frameIndex];
+      if (!frame) return;
 
-            overlayRefs.current.forEach((el, i) => {
-              if (!el) return;
+      const canvasAspect = canvas.width / canvas.height;
+      const frameAspect = frame.width / frame.height;
 
-              const overlay = overlays[i];
-              const startTime = overlay.time;
-              const endTime = overlays[i + 1]?.time ?? duration;
+      let drawWidth, drawHeight, drawX, drawY;
 
-              const transitionDuration = 1.5;
-              const fadeInStart = startTime / duration;
-              const fadeInEnd = (startTime + transitionDuration) / duration;
-              const fadeOutStart = (endTime - transitionDuration) / duration;
-              const fadeOutEnd = endTime / duration;
-
-              const transitionIn = overlay.transitionIn ?? "fade";
-              const transitionOut = overlay.transitionOut ?? "fade";
-
-              let styles: gsap.TweenVars = { opacity: 0, x: 0, y: 0, scale: 1, filter: "blur(0px)" };
-
-              if (i === 0 && startTime === 0) {
-                if (progress < fadeOutStart) {
-                  styles = { opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" };
-                } else if (progress < fadeOutEnd) {
-                  const outProgress = (progress - fadeOutStart) / (fadeOutEnd - fadeOutStart);
-                  styles = { ...styles, ...getTransitionStyles(transitionOut, outProgress, false) };
-                }
-              } else {
-                if (progress >= fadeInStart && progress < fadeInEnd) {
-                  const inProgress = (progress - fadeInStart) / (fadeInEnd - fadeInStart);
-                  styles = { ...styles, ...getTransitionStyles(transitionIn, inProgress, true) };
-                } else if (progress >= fadeInEnd && progress < fadeOutStart) {
-                  styles = { opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" };
-                } else if (progress >= fadeOutStart && progress < fadeOutEnd) {
-                  const outProgress = (progress - fadeOutStart) / (fadeOutEnd - fadeOutStart);
-                  styles = { ...styles, ...getTransitionStyles(transitionOut, outProgress, false) };
-                }
-              }
-
-              gsap.set(el, styles);
-            });
-          },
-        });
-      };
-
-      if (video.readyState >= 1) {
-        setupScrollTrigger();
+      if (canvasAspect > frameAspect) {
+        drawWidth = canvas.width;
+        drawHeight = canvas.width / frameAspect;
+        drawX = 0;
+        drawY = (canvas.height - drawHeight) / 2;
       } else {
-        video.addEventListener("loadedmetadata", setupScrollTrigger, { once: true });
+        drawHeight = canvas.height;
+        drawWidth = canvas.height * frameAspect;
+        drawX = (canvas.width - drawWidth) / 2;
+        drawY = 0;
       }
+
+      ctx.drawImage(frame, drawX, drawY, drawWidth, drawHeight);
+    };
+
+    drawFrame(0);
+
+    gsap.set(overlayRefs.current, { opacity: 0 });
+    if (overlayRefs.current[0]) {
+      gsap.set(overlayRefs.current[0], { opacity: 1 });
+    }
+
+    const duration = videoDurationRef.current;
+    const totalFrames = totalFramesRef.current;
+
+    const scrollCtx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: container,
+        start: "top top",
+        end: "+=500%",
+        pin: true,
+        scrub: true,
+        onUpdate: (self) => {
+          const progress = self.progress;
+          const availableFrames = framesRef.current.length;
+          const targetFrame = Math.floor(progress * totalFrames);
+          const frameIndex = Math.min(targetFrame, availableFrames - 1);
+          if (frameIndex >= 0) drawFrame(frameIndex);
+
+          overlayRefs.current.forEach((el, i) => {
+            if (!el) return;
+
+            const overlay = overlays[i];
+            const startTime = overlay.time;
+            const endTime = overlays[i + 1]?.time ?? duration;
+
+            const transitionDuration = 1.5;
+            const fadeInStart = startTime / duration;
+            const fadeInEnd = (startTime + transitionDuration) / duration;
+            const fadeOutStart = (endTime - transitionDuration) / duration;
+            const fadeOutEnd = endTime / duration;
+
+            const transitionIn = overlay.transitionIn ?? "fade";
+            const transitionOut = overlay.transitionOut ?? "fade";
+
+            let styles: gsap.TweenVars = { opacity: 0, x: 0, y: 0, scale: 1, filter: "blur(0px)" };
+
+            if (i === 0 && startTime === 0) {
+              if (progress < fadeOutStart) {
+                styles = { opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" };
+              } else if (progress < fadeOutEnd) {
+                const outProgress = (progress - fadeOutStart) / (fadeOutEnd - fadeOutStart);
+                styles = { ...styles, ...getTransitionStyles(transitionOut, outProgress, false) };
+              }
+            } else {
+              if (progress >= fadeInStart && progress < fadeInEnd) {
+                const inProgress = (progress - fadeInStart) / (fadeInEnd - fadeInStart);
+                styles = { ...styles, ...getTransitionStyles(transitionIn, inProgress, true) };
+              } else if (progress >= fadeInEnd && progress < fadeOutStart) {
+                styles = { opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" };
+              } else if (progress >= fadeOutStart && progress < fadeOutEnd) {
+                const outProgress = (progress - fadeOutStart) / (fadeOutEnd - fadeOutStart);
+                styles = { ...styles, ...getTransitionStyles(transitionOut, outProgress, false) };
+              }
+            }
+
+            gsap.set(el, styles);
+          });
+        },
+      });
     }, container);
 
-    return () => ctx.revert();
-  }, []);
+    return () => {
+      window.removeEventListener("resize", resizeCanvas);
+      scrollCtx.revert();
+    };
+  }, [isLoading]);
 
   return (
     <section ref={containerRef} className="relative h-screen w-full overflow-hidden">
-      <video
-        ref={videoRef}
-        src="/hero.mp4"
-        muted
-        playsInline
-        preload="auto"
+      <canvas
+        ref={canvasRef}
         className="absolute inset-0 w-full h-full object-cover"
       />
+
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-slate-950">
+          <div className="text-center">
+            <div className="text-cyber-neon-green text-2xl font-light mb-4">Loading</div>
+            <div className="w-48 h-1 bg-slate-800 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-cyber-neon-green transition-all duration-150"
+                style={{ width: `${loadProgress}%` }}
+              />
+            </div>
+            <div className="text-slate-500 mt-2">{loadProgress}%</div>
+          </div>
+        </div>
+      )}
 
       <div className="absolute inset-0 bg-slate-950/40" />
 
