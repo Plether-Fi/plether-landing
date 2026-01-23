@@ -123,7 +123,7 @@ const overlays: Overlay[] = [
     blocks: [
       { text: "What is valuable to you?" },
       {
-        text: "One Dollar. Two forces. Infinite control. Don't just hold the currency. Command the momentum. Your capital is now fully productive, perfectly balanced, and built for the next macro shift.",
+        text: "One Dollar. Two forces. Your decision. Don't just hold the currency — command the momentum. Your capital is now active, perfectly balanced, and engineered for the next macro shift.",
         className: "!text-[28px] !font-extralight mt-6 max-w-2xl text-left",
       },
     ],
