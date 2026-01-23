@@ -1,10 +1,25 @@
 "use client";
 
-import { useRef, useLayoutEffect } from "react";
+import { useRef, useLayoutEffect, ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const formatText = (text: string): ReactNode[] => {
+  const pattern = /(plDXY-BULL|plDXY-BEAR)/g;
+  const parts = text.split(pattern);
+  return parts.map((part, i) => {
+    if (part === "plDXY-BULL" || part === "plDXY-BEAR") {
+      return (
+        <span key={i} className="font-[family-name:var(--font-geist-mono)] whitespace-nowrap border border-gray-500 rounded px-1">
+          {part}
+        </span>
+      );
+    }
+    return part;
+  });
+};
 
 type TransitionType = "fade" | "slide-up" | "slide-down" | "slide-left" | "slide-right" | "scale" | "blur";
 
@@ -123,7 +138,7 @@ const overlays: Overlay[] = [
     blocks: [
       { text: "What is valuable to you?" },
       {
-        text: "One Dollar. Two forces. Your decision. Don't just hold the currency — command the momentum. Your capital is now active, perfectly balanced, and engineered for the next macro shift.",
+        text: "One Dollar. Two forces. Your decision. Don't just hold the currency — command the momentum. Your capital is now active, perfectly balanced, and engineered for the next macro regime shift.",
         className: "!text-[28px] !font-extralight mt-6 max-w-2xl text-left",
       },
     ],
@@ -135,7 +150,7 @@ const overlays: Overlay[] = [
     blocks: [
       { text: "Stability isn't a flat line.\nIt's a balance of power.", className: "whitespace-nowrap" },
       {
-        text: "We've deconstructed the digital dollar to give you the choice it never could. Meet plDXY-BULL and plDXY-BEAR: two twin forces that turn passive savings into active exposure. Stop being a spectator to the dollar value; start owning the atoms that move it.",
+        text: "We've deconstructed the digital dollar to give you the choice it never could. Meet plDXY-BULL and plDXY-BEAR: two twin forces that turn passive savings into active exposure that let you express a view on the dollar itself — not just hold it. Stop being a spectator to the dollar value; start owning the atoms that move it.",
         className: "!text-[28px] !font-extralight mt-6 max-w-2xl text-left",
       },
     ],
@@ -243,7 +258,7 @@ export default function ScrollytellingHero() {
       {overlays.map((overlay, i) => (
         <div
           key={i}
-          className="absolute inset-0 flex items-center justify-center pointer-events-none"
+          className="absolute inset-0 flex items-center justify-center"
         >
           <div
             ref={(el) => { overlayRefs.current[i] = el; }}
@@ -259,7 +274,7 @@ export default function ScrollytellingHero() {
                     {(Array.isArray(block.text) ? block.text.join('\n') : block.text)
                       .split('\n')
                       .map((line, k, arr) => (
-                        <span key={k}>{line}{k < arr.length - 1 && <br />}</span>
+                        <span key={k}>{formatText(line)}{k < arr.length - 1 && <br />}</span>
                       ))}
                   </span>
                 </div>
