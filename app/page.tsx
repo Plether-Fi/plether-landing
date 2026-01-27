@@ -805,9 +805,16 @@ export default function Home() {
       {/* 7. Footer */}
       <footer className="py-8 px-6 border-t border-white/10">
         <div className="container mx-auto flex flex-col md:flex-row items-center justify-center gap-2 md:gap-4 text-sm text-slate-500">
-          <span>© 2025 Plether</span>
+          <span>© 2026 Plether</span>
           <span className="hidden md:inline">·</span>
-          <span>0% Protocol Fees</span>
+          <a
+            href="https://docs.plether.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-white transition"
+          >
+            Docs
+          </a>
           <span className="hidden md:inline">·</span>
           <a
             href="https://github.com/Plether-Fi"
