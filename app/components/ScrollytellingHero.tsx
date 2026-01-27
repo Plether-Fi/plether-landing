@@ -159,7 +159,7 @@ const overlays: Overlay[] = [
   },
 ];
 
-const FRAME_RATE = 20;
+const FRAME_RATE = 15;
 
 export default function ScrollytellingHero() {
   const containerRef = useRef<HTMLDivElement>(null);
