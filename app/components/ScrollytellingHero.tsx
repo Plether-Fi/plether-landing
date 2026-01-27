@@ -167,7 +167,9 @@ export default function ScrollytellingHero() {
   const overlayRefs = useRef<(HTMLDivElement | null)[]>([]);
   const framesRef = useRef<ImageBitmap[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [loadProgress, setLoadProgress] = useState(0);
+  const [loadingPhase, setLoadingPhase] = useState<"downloading" | "extracting">("downloading");
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const [extractProgress, setExtractProgress] = useState(0);
   const videoDurationRef = useRef<number>(0);
   const totalFramesRef = useRef<number>(0);
 
@@ -176,52 +178,79 @@ export default function ScrollytellingHero() {
   }, []);
 
   useEffect(() => {
-    const video = document.createElement("video");
-    video.src = "/hero.mp4";
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = "auto";
+    let blobUrl: string | null = null;
 
-    const extractFrames = async () => {
-      const duration = video.duration;
-      videoDurationRef.current = duration;
-      const totalFrames = Math.ceil(duration * FRAME_RATE);
-      totalFramesRef.current = totalFrames;
+    const loadVideo = async () => {
+      const response = await fetch("/hero.mp4");
+      const contentLength = response.headers.get("content-length");
+      const total = contentLength ? parseInt(contentLength, 10) : 0;
 
-      const offscreenCanvas = document.createElement("canvas");
-      offscreenCanvas.width = video.videoWidth;
-      offscreenCanvas.height = video.videoHeight;
-      const ctx = offscreenCanvas.getContext("2d")!;
+      const reader = response.body!.getReader();
+      const chunks: Uint8Array[] = [];
+      let received = 0;
 
-      for (let i = 0; i < totalFrames; i++) {
-        const time = (i / totalFrames) * duration;
-        video.currentTime = time;
-
-        await new Promise<void>((resolve) => {
-          const onSeeked = () => {
-            video.removeEventListener("seeked", onSeeked);
-            resolve();
-          };
-          video.addEventListener("seeked", onSeeked);
-        });
-
-        ctx.drawImage(video, 0, 0);
-        const bitmap = await createImageBitmap(offscreenCanvas);
-        framesRef.current.push(bitmap);
-        setLoadProgress(Math.round(((i + 1) / totalFrames) * 100));
-
-        if (i === 0) {
-          setIsLoading(false);
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        if (total > 0) {
+          setDownloadProgress(Math.round((received / total) * 100));
         }
       }
+
+      const blob = new Blob(chunks, { type: "video/mp4" });
+      blobUrl = URL.createObjectURL(blob);
+
+      setLoadingPhase("extracting");
+
+      const video = document.createElement("video");
+      video.src = blobUrl;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "auto";
+
+      video.addEventListener("loadedmetadata", async () => {
+        const duration = video.duration;
+        videoDurationRef.current = duration;
+        const totalFrames = Math.ceil(duration * FRAME_RATE);
+        totalFramesRef.current = totalFrames;
+
+        const offscreenCanvas = document.createElement("canvas");
+        offscreenCanvas.width = video.videoWidth;
+        offscreenCanvas.height = video.videoHeight;
+        const ctx = offscreenCanvas.getContext("2d")!;
+
+        for (let i = 0; i < totalFrames; i++) {
+          const time = (i / totalFrames) * duration;
+          video.currentTime = time;
+
+          await new Promise<void>((resolve) => {
+            const onSeeked = () => {
+              video.removeEventListener("seeked", onSeeked);
+              resolve();
+            };
+            video.addEventListener("seeked", onSeeked);
+          });
+
+          ctx.drawImage(video, 0, 0);
+          const bitmap = await createImageBitmap(offscreenCanvas);
+          framesRef.current.push(bitmap);
+          setExtractProgress(Math.round(((i + 1) / totalFrames) * 100));
+
+          if (i === 0) {
+            setIsLoading(false);
+          }
+        }
+
+        video.remove();
+      });
     };
 
-    video.addEventListener("loadedmetadata", () => {
-      extractFrames();
-    });
+    loadVideo();
 
     return () => {
-      video.remove();
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
     };
   }, []);
 
@@ -349,21 +378,25 @@ export default function ScrollytellingHero() {
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-slate-950">
           <div className="text-center">
-            <div className="text-cyber-neon-green text-2xl font-light mb-4">Loading</div>
+            <div className="text-cyber-neon-green text-2xl font-light mb-4">
+              {loadingPhase === "downloading" ? "Downloading" : "Loading"}
+            </div>
             <div className="w-48 h-1 bg-slate-800 rounded-full overflow-hidden">
               <div
                 className="h-full bg-cyber-neon-green transition-all duration-150"
-                style={{ width: `${loadProgress}%` }}
+                style={{ width: `${loadingPhase === "downloading" ? downloadProgress : extractProgress}%` }}
               />
             </div>
-            <div className="text-slate-500 mt-2">{loadProgress}%</div>
+            <div className="text-slate-500 mt-2">
+              {loadingPhase === "downloading" ? downloadProgress : extractProgress}%
+            </div>
           </div>
         </div>
       )}
 
-      <div className="absolute inset-0 bg-slate-950/40" />
+      {!isLoading && <div className="absolute inset-0 bg-slate-950/40" />}
 
-      {overlays.map((overlay, i) => (
+      {!isLoading && overlays.map((overlay, i) => (
         <div
           key={i}
           className="absolute inset-0 flex items-center justify-center"
