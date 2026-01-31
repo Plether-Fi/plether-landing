@@ -786,7 +786,12 @@ export default function Home() {
             <CommitmentItem
               number={4}
               title="No VC Funding"
-              description="No outside investors. No board seats. No misaligned incentives. We follow the principle of financial sovereignty by starting with our own.”"
+              description="No outside investors. No board seats. No misaligned incentives. We follow the principle of financial sovereignty by starting with our own.""
+            />
+            <CommitmentItem
+              number={5}
+              title="Passes Walkaway Test"
+              description="Built to last, not to be maintained. No upgradeable proxies. No off-chain dependencies. Admin keys exist for emergencies, not operations. The protocol runs indefinitely without intervention."
             />
           </div>
         </div>
