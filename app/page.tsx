@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import ScrollytellingHero from "./components/ScrollytellingHero";
 import Header from "./components/Header";
 import CodeBlock from "./components/CodeBlock";
+import ProtocolStats from "./components/ProtocolStats";
 
 const SYNTHETIC_SPLITTER_CODE = `// SPDX-License-Identifier: AGPL-3.0
 pragma solidity 0.8.33;
@@ -721,20 +722,7 @@ export default function Home() {
           <h2 className="text-3xl font-bold text-center mb-2">Protocol at a Glance</h2>
           <p className="text-slate-400 text-center mb-12">Real-time metrics from the Plether ecosystem</p>
         </div>
-        <div className="container mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6">
-          <StatCard label="Collateral" value="100%" />
-          <StatCard label="Total Value Locked" value="$0" />
-          <StatCard
-            label="APY"
-            value={
-              <div className="space-y-1">
-                <div>splDXY-BULL: <span className="text-cyber-neon-green">0%</span></div>
-                <div>splDXY-BEAR: <span className="text-cyber-neon-green">0%</span></div>
-              </div>
-            }
-          />
-          <StatCard label="24h Volume" value="$0" />
-        </div>
+        <ProtocolStats />
       </section>
 
       {/* 4. Open Source Section */}
@@ -841,15 +829,6 @@ export default function Home() {
         </div>
       </footer>
     </main>
-  );
-}
-
-function StatCard({ label, value }: { label: string, value: React.ReactNode }) {
-  return (
-    <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
-      <div className="text-slate-400 text-sm mb-2">{label}</div>
-      <div className="text-2xl font-bold">{value}</div>
-    </div>
   );
 }
 
