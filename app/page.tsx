@@ -750,7 +750,25 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. Commitments Section */}
+      {/* 5. Security Section */}
+      <section className="py-20">
+        <div className="container mx-auto px-6 text-center">
+          <h2 className="text-3xl font-bold mb-2">Independently Audited</h2>
+          <p className="text-slate-400 mb-10">Smart contracts reviewed by Cantina's security researchers</p>
+          <a
+            href="https://cantina.xyz/portfolio/f69a1fe4-bbc0-4754-bab8-c1e137f11e3f"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block hover:opacity-80 transition"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/cantina.svg" alt="Cantina" className="h-8 mx-auto mb-4" />
+            <span className="text-sm text-slate-400 hover:text-white transition">View Audit Report →</span>
+          </a>
+        </div>
+      </section>
+
+      {/* 6. Commitments Section */}
       <section className="py-20 bg-slate-900/50">
         <div className="container mx-auto px-6">
           <h2 className="text-3xl font-bold text-center mb-2">Our Commitments</h2>
@@ -785,7 +803,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6. Contact Section */}
+      {/* 7. Contact Section */}
       <section className="py-16 px-6 text-center">
         <a
           href="mailto:contact@plether.com"

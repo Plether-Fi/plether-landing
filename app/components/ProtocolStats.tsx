@@ -16,7 +16,7 @@ const POLL_INTERVAL = 60_000;
 
 const client = createPublicClient({
   chain: mainnet,
-  transport: http(process.env.NEXT_PUBLIC_ETH_RPC_URL),
+  transport: http("https://eth-mainnet.g.alchemy.com/v2/7RXotrWbfzbfZZvA4ARaZ"),
 });
 
 interface Stats {
