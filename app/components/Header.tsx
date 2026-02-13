@@ -39,12 +39,13 @@ export default function Header() {
             </svg>
           </a>
           <a
-            href="https://stanislaw-te88cxe4.scoreapp.com/"
+            href="https://app.plether.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-semibold transition"
+            className="text-white px-4 py-2 text-sm font-semibold transition hover:opacity-80"
+            style={{ backgroundColor: "rgb(255, 0, 204)" }}
           >
-            Join Waitlist
+            Launch App
           </a>
         </div>
       </div>
